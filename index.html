@@ -52,7 +52,7 @@
     <section class="rounded-3xl bg-gradient-to-l from-[#0b3d91] via-[#1354c7] to-[#e31837] text-white p-6 sm:p-9 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       <div class="space-y-2 max-w-2xl">
         <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-[#ffd43b] text-xs font-extrabold">تشكيلة مختارة بعناية</span>
-        <h2 class="text-2xl sm:text-4xl font-black leading-tight">متجر وسيم NOVEX</h2>
+        <h2 class="text-xl sm:text-4xl font-black leading-tight break-words">متجر وسيم NOVEX</h2>
         <p class="text-xs sm:text-sm text-blue-50">أقسام متنوعة، أسعار واضحة، وتوصيل سريع لجميع المدن مع إمكانية المعاينة قبل الدفع.</p>
       </div>
       <button onclick="toggleFlashOnly()" id="flashFilterBtn" class="shrink-0 px-5 py-3 rounded-2xl bg-[#ffd43b] text-slate-900 font-black text-xs sm:text-sm shadow hover:bg-amber-300 transition">
@@ -191,7 +191,7 @@
         </div>
         <div>
           <label class="block text-xs font-bold mb-1">رابط المشروع / Endpoint</label>
-          <input id="cloudUrl" placeholder="https://PROJECT_ID-default-rtdb.firebaseio.com/novex_store.json" class="w-full px-3 py-2 rounded-xl border text-sm" />
+          <input id="cloudUrl" dir="ltr" placeholder="https://YOUR-DB.firebaseio.com/novex_store.json" class="w-full px-3 py-2 rounded-xl border text-sm" />
         </div>
         <div>
           <label class="block text-xs font-bold mb-1">مفتاح API / Anon Key</label>
@@ -255,8 +255,8 @@
   </nav>
 
   <script>
-    // بدّل PROJECT_ID برابط قاعدة البيانات Realtime Database ديالك باش يلقى الزبون المنتجات فوراً
-    const RTDB_DEFAULT_URL = 'https://PROJECT_ID-default-rtdb.firebaseio.com/novex_store.json';
+    // حط هنا رابط Realtime Database الكامل (مثلاً https://novex-default-rtdb.firebaseio.com/novex_store.json)
+    const RTDB_DEFAULT_URL = '';
 
     const categories = ['الكل', 'إكسسوارات', 'إلكترونيات', 'ساعات', 'هدايا', 'عطور', 'ملابس', 'أخرى'];
     const savedCloud = JSON.parse(localStorage.getItem('novex_cloud') || 'null');
@@ -266,11 +266,11 @@
       sales: JSON.parse(localStorage.getItem('novex_sales') || '[]'),
       cart: JSON.parse(localStorage.getItem('novex_cart') || '[]'),
       settings: JSON.parse(localStorage.getItem('novex_settings') || '{"whatsapp":"212641310872","pin":"1234"}'),
-      cloud: savedCloud || {
+      cloud: {
         provider: 'rtdb',
         storeId: 'novex-wasim',
-        url: RTDB_DEFAULT_URL,
-        key: ''
+        url: RTDB_DEFAULT_URL || (savedCloud?.url && savedCloud.url.startsWith('http') ? savedCloud.url : ''),
+        key: savedCloud?.key || ''
       },
       activeCategory: 'الكل',
       flashOnly: false,
@@ -291,12 +291,9 @@
     }
 
     function getRtdbEndpoint() {
-      const u = (state.cloud.url || '').trim();
-      if (u.includes('firebaseio.com')) {
-        return u.endsWith('.json') ? u : `${u.replace(/\/$/, '')}/novex_store.json`;
-      }
-      if (!RTDB_DEFAULT_URL.includes('PROJECT_ID')) return RTDB_DEFAULT_URL;
-      return '';
+      const u = (RTDB_DEFAULT_URL || state.cloud.url || '').trim();
+      if (!u.startsWith('https://') || !u.includes('firebaseio.com')) return '';
+      return u.endsWith('.json') ? u : `${u.replace(/\/$/, '')}/novex_store.json`;
     }
 
     async function cloudPush() {
@@ -306,7 +303,7 @@
         setSyncBadge('جاري الرفع...', 'text-amber-300');
         if (provider === 'rtdb') {
           const endpoint = getRtdbEndpoint();
-          if (!endpoint) { setSyncBadge('أضف رابط RTDB', 'text-amber-300'); return; }
+          if (!endpoint) { setSyncBadge('محلي فقط', 'text-amber-300'); return; }
           await fetch(endpoint, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
@@ -435,208 +432,4 @@
       reader.onload = ev => {
         const img = new Image();
         img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxW = 600;
-          const scale = Math.min(1, maxW / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          state.tempImage = canvas.toDataURL('image/jpeg', 0.65);
-          const prev = document.getElementById('pImagePreview');
-          prev.src = state.tempImage;
-          prev.classList.remove('hidden');
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function saveProduct(e) {
-      e.preventDefault();
-      state.products.unshift({
-        id: 'p_' + Date.now(),
-        name: document.getElementById('pName').value.trim(),
-        price: Number(document.getElementById('pPrice').value),
-        oldPrice: Number(document.getElementById('pOldPrice').value) || 0,
-        category: document.getElementById('pCategory').value,
-        options: document.getElementById('pOptions').value.trim(),
-        flash: document.getElementById('pFlash').checked,
-        desc: document.getElementById('pDesc').value.trim(),
-        image: state.tempImage
-      });
-      state.tempImage = '';
-      document.getElementById('productForm').reset();
-      document.getElementById('pImagePreview').classList.add('hidden');
-      persist(true);
-      renderProducts();
-      renderAdmin();
-    }
-
-    function deleteProduct(id) {
-      state.products = state.products.filter(p => p.id !== id);
-      persist(true);
-      renderProducts();
-      renderAdmin();
-    }
-
-    function addToCart(id) {
-      const p = state.products.find(x => x.id === id);
-      if (!p) return;
-      const ex = state.cart.find(x => x.id === id);
-      if (ex) ex.qty++;
-      else state.cart.push({ id: p.id, name: p.name, price: p.price, image: p.image, qty: 1 });
-      persist(false);
-      renderCart();
-    }
-
-    function renderCart() {
-      document.getElementById('cartCount').textContent = state.cart.reduce((s, x) => s + x.qty, 0);
-      const total = state.cart.reduce((s, x) => s + x.price * x.qty, 0);
-      document.getElementById('cartTotal').textContent = `${total} د.م`;
-      const el = document.getElementById('cartItems');
-      if (!state.cart.length) {
-        el.innerHTML = `<p class="text-center text-slate-400 text-sm py-10">السلة فارغة</p>`;
-        return;
-      }
-      el.innerHTML = state.cart.map(item => `
-        <div class="flex items-center gap-3 bg-slate-50 p-2.5 rounded-xl">
-          ${item.image ? `<img src="${item.image}" class="w-12 h-12 rounded-lg object-cover" />` : `<div class="w-12 h-12 rounded-lg bg-slate-200"></div>`}
-          <div class="flex-1">
-            <p class="font-bold text-xs">${item.name}</p>
-            <p class="text-xs text-[#e31837] font-bold">${item.price} د.م × ${item.qty}</p>
-          </div>
-          <button onclick="removeFromCart('${item.id}')" class="text-rose-600 text-xs px-2"><i class="fa-solid fa-trash"></i></button>
-        </div>
-      `).join('');
-    }
-
-    function removeFromCart(id) {
-      state.cart = state.cart.filter(x => x.id !== id);
-      persist(false);
-      renderCart();
-    }
-
-    function toggleCart(open) {
-      document.getElementById('cartDrawer').classList.toggle('hidden', !open);
-    }
-
-    function checkoutWhatsApp() {
-      if (!state.cart.length) return;
-      const lines = state.cart.map(i => `• ${i.name} (${i.qty} × ${i.price} د.م)`).join('%0A');
-      const total = state.cart.reduce((s, x) => s + x.price * x.qty, 0);
-      const msg = `مرحباً متجر وسيم NOVEX، أرغب في طلب:%0A${lines}%0A%0Aالمجموع: ${total} د.م`;
-      window.open(`https://wa.me/${state.settings.whatsapp}?text=${msg}`, '_blank');
-    }
-
-    function openAdminModal() {
-      document.getElementById('pinInput').value = '';
-      document.getElementById('pinModal').classList.remove('hidden');
-    }
-
-    function verifyPin() {
-      if (document.getElementById('pinInput').value === state.settings.pin) {
-        document.getElementById('pinModal').classList.add('hidden');
-        showTab('admin');
-      } else {
-        alert('الرمز السري غير صحيح');
-      }
-    }
-
-    function showTab(tab) {
-      document.getElementById('storeView').classList.toggle('hidden', tab !== 'store');
-      document.getElementById('adminView').classList.toggle('hidden', tab !== 'admin');
-      if (tab === 'admin') renderAdmin();
-    }
-
-    function setAdminSubTab(sub) {
-      ['products', 'sales', 'cloud'].forEach(t => {
-        document.getElementById(`admin${t.charAt(0).toUpperCase() + t.slice(1)}Tab`).classList.toggle('hidden', t !== sub);
-      });
-      document.querySelectorAll('.admin-sub-btn').forEach(b => {
-        b.className = b.dataset.tab === sub
-          ? 'admin-sub-btn px-4 py-2 rounded-xl text-xs font-bold bg-[#0b3d91] text-white'
-          : 'admin-sub-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700';
-      });
-    }
-
-    function renderAdmin() {
-      const today = new Date().toISOString().slice(0, 10);
-      const todaySales = state.sales.filter(s => s.date === today);
-      document.getElementById('statTodayCount').textContent = todaySales.length;
-      document.getElementById('statTodayRevenue').textContent = `${todaySales.reduce((s, x) => s + x.amount, 0)} د.م`;
-      document.getElementById('statTotalRevenue').textContent = `${state.sales.reduce((s, x) => s + x.amount, 0)} د.م`;
-      document.getElementById('statProductsCount').textContent = state.products.length;
-
-      document.getElementById('setWhatsapp').value = state.settings.whatsapp;
-      document.getElementById('setPin').value = state.settings.pin;
-      document.getElementById('cloudProvider').value = state.cloud.provider;
-      document.getElementById('cloudStoreId').value = state.cloud.storeId;
-      document.getElementById('cloudUrl').value = state.cloud.url;
-      document.getElementById('cloudKey').value = state.cloud.key;
-
-      document.getElementById('adminProductsList').innerHTML = state.products.map(p => `
-        <div class="bg-white p-3 rounded-xl border flex items-center justify-between">
-          <span class="font-bold text-xs">${p.name} — ${p.price} د.م</span>
-          <button onclick="deleteProduct('${p.id}')" class="px-3 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">حذف</button>
-        </div>
-      `).join('');
-
-      document.getElementById('salesList').innerHTML = state.sales.map(s => `
-        <div class="bg-white p-3 rounded-xl border flex items-center justify-between">
-          <span class="text-xs font-bold">${s.title} (${s.date})</span>
-          <span class="text-xs font-black text-emerald-600">${s.amount} د.م</span>
-        </div>
-      `).join('') || '<p class="text-center text-slate-400 text-xs py-6">لا توجد مبيعات بعد</p>';
-    }
-
-    function addManualSale(e) {
-      e.preventDefault();
-      state.sales.unshift({
-        id: 's_' + Date.now(),
-        title: document.getElementById('saleTitle').value.trim(),
-        amount: Number(document.getElementById('saleAmount').value),
-        status: document.getElementById('saleStatus').value,
-        date: new Date().toISOString().slice(0, 10)
-      });
-      e.target.reset();
-      persist(true);
-      renderAdmin();
-    }
-
-    function saveSettings() {
-      state.settings.whatsapp = document.getElementById('setWhatsapp').value.trim();
-      state.settings.pin = document.getElementById('setPin').value.trim() || '1234';
-      state.cloud = {
-        provider: document.getElementById('cloudProvider').value,
-        storeId: document.getElementById('cloudStoreId').value.trim() || 'novex-wasim',
-        url: document.getElementById('cloudUrl').value.trim(),
-        key: document.getElementById('cloudKey').value.trim()
-      };
-      persist(true);
-      alert('تم الحفظ');
-    }
-
-    let sec = 5 * 3600 + 42 * 60 + 18;
-    setInterval(() => {
-      sec = sec > 0 ? sec - 1 : 0;
-      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
-      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      document.getElementById('flashTimer').textContent = `${h}:${m}:${s}`;
-    }, 1000);
-
-    // تشغيل فوري عند دخول الزبون باش يلقى المنتجات بلا انتظار
-    renderCategories();
-    renderProducts();
-    renderCart();
-    cloudPull();
-    setInterval(cloudPull, 15000);
-  </script>
-</body>
-</html>
-
-
-  
-            
-        
-    
+          const canvas = document.createElement
