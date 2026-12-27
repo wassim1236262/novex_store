@@ -15,7 +15,7 @@
 </head>
 <body class="text-slate-800">
 
-  <!-- شريط علوي بأسلوب متاجر كبرى -->
+  <!-- شريط علوي -->
   <header class="sticky top-0 z-40 bg-[#0b3d91] text-white shadow-md">
     <div class="bg-[#e31837] text-white text-[11px] font-bold px-4 py-1.5 flex items-center justify-between">
       <span><i class="fa-solid fa-bolt ml-1"></i> عروض فلاش سيل مستمرة — الدفع عند الاستلام</span>
@@ -179,9 +179,10 @@
         <div>
           <label class="block text-xs font-bold mb-1">مزود السحابة</label>
           <select id="cloudProvider" class="w-full px-3 py-2 rounded-xl border text-sm">
-            <option value="none">محلي فقط</option>
+            <option value="rtdb">Firebase Realtime Database (مباشر)</option>
             <option value="firebase">Firebase Firestore REST</option>
             <option value="supabase">Supabase REST</option>
+            <option value="none">محلي فقط</option>
           </select>
         </div>
         <div>
@@ -190,11 +191,11 @@
         </div>
         <div>
           <label class="block text-xs font-bold mb-1">رابط المشروع / Endpoint</label>
-          <input id="cloudUrl" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border text-sm" />
+          <input id="cloudUrl" placeholder="https://PROJECT_ID-default-rtdb.firebaseio.com/novex_store.json" class="w-full px-3 py-2 rounded-xl border text-sm" />
         </div>
         <div>
           <label class="block text-xs font-bold mb-1">مفتاح API / Anon Key</label>
-          <input id="cloudKey" placeholder="API Key" class="w-full px-3 py-2 rounded-xl border text-sm" />
+          <input id="cloudKey" placeholder="API Key (لـ Supabase)" class="w-full px-3 py-2 rounded-xl border text-sm" />
         </div>
       </div>
       <div class="flex flex-wrap gap-2">
@@ -254,13 +255,23 @@
   </nav>
 
   <script>
+    // بدّل PROJECT_ID برابط قاعدة البيانات Realtime Database ديالك باش يلقى الزبون المنتجات فوراً
+    const RTDB_DEFAULT_URL = 'https://PROJECT_ID-default-rtdb.firebaseio.com/novex_store.json';
+
     const categories = ['الكل', 'إكسسوارات', 'إلكترونيات', 'ساعات', 'هدايا', 'عطور', 'ملابس', 'أخرى'];
+    const savedCloud = JSON.parse(localStorage.getItem('novex_cloud') || 'null');
+
     let state = {
       products: JSON.parse(localStorage.getItem('novex_products') || '[]'),
       sales: JSON.parse(localStorage.getItem('novex_sales') || '[]'),
       cart: JSON.parse(localStorage.getItem('novex_cart') || '[]'),
       settings: JSON.parse(localStorage.getItem('novex_settings') || '{"whatsapp":"212641310872","pin":"1234"}'),
-      cloud: JSON.parse(localStorage.getItem('novex_cloud') || '{"provider":"none","storeId":"novex-wasim","url":"","key":""}'),
+      cloud: savedCloud || {
+        provider: 'rtdb',
+        storeId: 'novex-wasim',
+        url: RTDB_DEFAULT_URL,
+        key: ''
+      },
       activeCategory: 'الكل',
       flashOnly: false,
       tempImage: ''
@@ -279,19 +290,36 @@
       document.getElementById('syncBadge').innerHTML = `<i class="fa-solid fa-circle ${color} text-[7px]"></i> ${text}`;
     }
 
+    function getRtdbEndpoint() {
+      const u = (state.cloud.url || '').trim();
+      if (u.includes('firebaseio.com')) {
+        return u.endsWith('.json') ? u : `${u.replace(/\/$/, '')}/novex_store.json`;
+      }
+      if (!RTDB_DEFAULT_URL.includes('PROJECT_ID')) return RTDB_DEFAULT_URL;
+      return '';
+    }
+
     async function cloudPush() {
       const { provider, storeId, url, key } = state.cloud;
-      if (provider === 'none' || !url || !storeId) return;
+      if (provider === 'none') return;
       try {
         setSyncBadge('جاري الرفع...', 'text-amber-300');
-        if (provider === 'firebase') {
+        if (provider === 'rtdb') {
+          const endpoint = getRtdbEndpoint();
+          if (!endpoint) { setSyncBadge('أضف رابط RTDB', 'text-amber-300'); return; }
+          await fetch(endpoint, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ products: state.products, sales: state.sales, settings: state.settings })
+          });
+        } else if (provider === 'firebase' && url && storeId) {
           const docUrl = `${url.replace(/\/$/, '')}/v1/projects/${storeId}/databases/(default)/documents/novex_stores/${storeId}`;
           await fetch(docUrl, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ fields: { payload: { stringValue: JSON.stringify({ products: state.products, sales: state.sales, settings: state.settings }) } } })
           });
-        } else if (provider === 'supabase') {
+        } else if (provider === 'supabase' && url && storeId) {
           await fetch(`${url.replace(/\/$/, '')}/rest/v1/novex_stores`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', apikey: key, Authorization: `Bearer ${key}`, Prefer: 'resolution=merge-duplicates' },
@@ -306,16 +334,23 @@
 
     async function cloudPull() {
       const { provider, storeId, url, key } = state.cloud;
-      if (provider === 'none' || !url || !storeId) return;
+      if (provider === 'none') return;
       try {
-        if (provider === 'firebase') {
+        if (provider === 'rtdb') {
+          const endpoint = getRtdbEndpoint();
+          if (!endpoint) return;
+          const res = await fetch(endpoint);
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data) applyCloudPayload(data);
+        } else if (provider === 'firebase' && url && storeId) {
           const docUrl = `${url.replace(/\/$/, '')}/v1/projects/${storeId}/databases/(default)/documents/novex_stores/${storeId}`;
           const res = await fetch(docUrl);
           if (!res.ok) return;
           const data = await res.json();
           const raw = data?.fields?.payload?.stringValue;
           if (raw) applyCloudPayload(JSON.parse(raw));
-        } else if (provider === 'supabase') {
+        } else if (provider === 'supabase' && url && storeId) {
           const res = await fetch(`${url.replace(/\/$/, '')}/rest/v1/novex_stores?id=eq.${encodeURIComponent(storeId)}&select=payload`, {
             headers: { apikey: key, Authorization: `Bearer ${key}` }
           });
@@ -401,12 +436,12 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const maxW = 700;
+          const maxW = 600;
           const scale = Math.min(1, maxW / img.width);
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          state.tempImage = canvas.toDataURL('image/jpeg', 0.72);
+          state.tempImage = canvas.toDataURL('image/jpeg', 0.65);
           const prev = document.getElementById('pImagePreview');
           prev.src = state.tempImage;
           prev.classList.remove('hidden');
@@ -590,6 +625,7 @@
       document.getElementById('flashTimer').textContent = `${h}:${m}:${s}`;
     }, 1000);
 
+    // تشغيل فوري عند دخول الزبون باش يلقى المنتجات بلا انتظار
     renderCategories();
     renderProducts();
     renderCart();
@@ -598,3 +634,9 @@
   </script>
 </body>
 </html>
+
+
+  
+            
+        
+    
