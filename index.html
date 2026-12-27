@@ -1,674 +1,165 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NOVEX — متجر إلكتروني متكامل</title>
-  <style>
-    :root {
-      --bg: #f4f1ec;
-      --surface: #ffffff;
-      --ink: #141416;
-      --muted: #62646c;
-      --accent: #b46b2a;
-      --accent-dark: #8e511c;
-      --border: #e5dfd6;
-      --success: #16a34a;
-      --whatsapp: #1fa855;
-      --danger: #dc2626;
-      --shadow: 0 10px 30px rgba(20, 20, 22, 0.06);
-    }
-
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.5;
-    }
-
-    /* Header */
-    .topbar {
-      background: var(--ink);
-      color: #fff;
-      font-size: 13px;
-      text-align: center;
-      padding: 8px 14px;
-    }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-    .header-inner {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 14px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .brand { display: flex; align-items: baseline; gap: 10px; }
-    .brand strong { font-size: 24px; letter-spacing: 1px; }
-    .brand span { font-size: 13px; color: var(--muted); }
-
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; flex: 1; justify-content: flex-end; }
-    .search-input {
-      min-width: 220px;
-      max-width: 340px;
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 14px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 10px 15px;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      transition: 0.18s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-dark); }
-    .btn-dark { background: var(--ink); color: #fff; }
-    .btn-ghost { background: #efeae2; color: var(--ink); }
-    .btn-wa { background: var(--whatsapp); color: #fff; }
-    .btn-danger { background: #fee2e2; color: var(--danger); }
-
-    /* Hero */
-    .hero {
-      max-width: 1240px;
-      margin: 22px auto 0;
-      padding: 0 18px;
-    }
-    .hero-card {
-      background: linear-gradient(120deg, #16161a 0%, #2c2119 60%, #5c3818 100%);
-      color: #fff;
-      border-radius: 22px;
-      padding: 32px 28px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: var(--shadow);
-    }
-    .hero-card h1 { margin: 0 0 8px; font-size: clamp(24px, 3.5vw, 36px); }
-    .hero-card p { margin: 0; color: #e5dfd6; max-width: 580px; }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .badge {
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.18);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-    }
-
-    /* Filter Bar */
-    .filter-bar {
-      max-width: 1240px;
-      margin: 20px auto 0;
-      padding: 0 18px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .cats { display: flex; flex-wrap: wrap; gap: 8px; }
-    .cat-pill {
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .cat-pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
-
-    /* Layout */
-    .layout {
-      max-width: 1240px;
-      margin: 18px auto 50px;
-      padding: 0 18px;
-      display: grid;
-      grid-template-columns: 350px 1fr;
-      gap: 22px;
-      align-items: start;
-    }
-    .layout.admin-hidden { grid-template-columns: 1fr; }
-    .layout.admin-hidden .admin-panel { display: none; }
-    @media (max-width: 920px) {
-      .layout, .layout.admin-hidden { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      box-shadow: var(--shadow);
-    }
-    .admin-panel h2 { margin: 0 0 14px; font-size: 18px; }
-    .field { margin-bottom: 12px; }
-    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--muted); }
-    input, textarea, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      font-size: 14px;
-      background: #fff;
-    }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    .preview-box {
-      border: 1.5px dashed var(--accent);
-      background: #fbf8f4;
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-      margin-bottom: 12px;
-    }
-    .preview-box img { max-height: 190px; max-width: 100%; border-radius: 10px; display: none; margin: 0 auto; }
-
-    /* Products Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
-      gap: 18px;
-    }
-    .product {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--shadow);
-    }
-    .product-media { position: relative; aspect-ratio: 4 / 3; background: #eee; overflow: hidden; }
-    .product-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .cat-tag {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: rgba(20,20,22,0.78);
-      color: #fff;
-      font-size: 11px;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    .product-body { padding: 15px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-    .product-title { margin: 0; font-size: 16px; font-weight: 800; }
-    .product-desc { margin: 0; font-size: 13px; color: var(--muted); }
-    .price-row { display: flex; align-items: baseline; gap: 8px; margin-top: auto; }
-    .price { font-size: 18px; font-weight: 900; color: var(--accent-dark); }
-    .old-price { font-size: 13px; color: var(--muted); text-decoration: line-through; }
-
-    .variants { display: flex; gap: 6px; flex-wrap: wrap; }
-    .variant-btn {
-      border: 1px solid var(--border);
-      background: #faf9f7;
-      padding: 4px 9px;
-      border-radius: 8px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .variant-btn.active { border-color: var(--ink); background: var(--ink); color: #fff; }
-
-    .actions { display: flex; gap: 8px; margin-top: 6px; }
-    .actions .btn-primary { flex: 1; }
-
-    /* Drawer */
-    .drawer {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(0,0,0,0.48);
-      justify-content: flex-start;
-    }
-    .drawer.open { display: flex; }
-    .drawer-panel {
-      width: 100%;
-      max-width: 420px;
-      background: #fff;
-      height: 100%;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      overflow-y: auto;
-    }
-    .cart-item {
-      display: grid;
-      grid-template-columns: 60px 1fr auto;
-      gap: 10px;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-    }
-    .cart-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 10px; }
-    .qty-box { display: flex; align-items: center; gap: 6px; }
-    .qty-box button {
-      width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-weight: 700;
-    }
-    .muted-note { font-size: 12px; color: var(--muted); }
-    .backup-row { display: flex; gap: 8px; margin-top: 8px; }
-    .backup-row .btn { flex: 1; font-size: 12px; padding: 8px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOVEX STORE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4f4;color:#171717;font-family:Arial}
+header{background:#111;color:white;padding:18px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:27px;letter-spacing:3px;font-weight:bold}
+button{border:0;padding:10px 14px;border-radius:8px;cursor:pointer}
+.hero{background:#222;color:white;padding:28px;margin:15px;border-radius:14px}
+input,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;padding:12px}
+.card,.panel{background:white;padding:12px;border-radius:12px}
+.card img{width:100%;height:150px;object-fit:cover;border-radius:8px}
+.price{font-weight:bold;font-size:19px}
+.order{display:block;background:#16834a;color:white;text-align:center;padding:11px;text-decoration:none;border-radius:8px;margin-top:8px}
+.panel{margin:15px}
+.hidden{display:none}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+footer{text-align:center;background:#111;color:white;padding:20px;margin-top:25px}
+</style>
 </head>
 <body>
 
-  <div class="topbar">NOVEX • الدفع عند الاستلام في جميع المدن المغربية | توصيل سريع</div>
+<header>
+<div class="logo">NOVEX</div>
+<button onclick="adminLogin()">الإدارة</button>
+</header>
 
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <strong>NOVEX</strong>
-        <span>متجرك الموثوق</span>
-      </div>
-      <div class="controls">
-        <input type="search" id="searchInput" class="search-input" placeholder="ابحث عن منتج..." />
-        <button class="btn btn-ghost" id="toggleAdminBtn">لوحة الإدارة</button>
-        <button class="btn btn-dark" id="openCartBtn">السلة (<span id="cartCount">0</span>)</button>
-      </div>
-    </div>
-  </header>
+<section class="hero">
+<h2>مرحبا بك في NOVEX</h2>
+<p>اكتشف منتجاتنا واطلب بسهولة عبر واتساب</p>
+</section>
 
-  <section class="hero">
-    <div class="hero-card">
-      <div>
-        <h1>عروض مختارة بجودة عالية وثمن واضح</h1>
-        <p>أضف منتجاتك مباشرة من الهاتف أو الحاسوب بدون روابط خارجية، واستقبل الطلبيات منظمة على واتساب.</p>
-        <div class="badges">
-          <span class="badge">الدفع عند الاستلام</span>
-          <span class="badge">معاينة فورية للصور</span>
-          <span class="badge">حفظ تلقائي</span>
-        </div>
-      </div>
-      <button class="btn btn-primary" id="heroShopBtn">تصفح المنتجات</button>
-    </div>
-  </section>
+<div style="padding:0 15px">
+<input id="search" placeholder="ابحث عن منتج..." oninput="render()">
+</div>
 
-  <div class="filter-bar">
-    <div class="cats" id="categoriesBar"></div>
-    <select id="sortSelect" style="width:auto;min-width:170px;">
-      <option value="newest">الترتيب: الأحدث</option>
-      <option value="price-asc">الثمن: من الأقل للأعلى</option>
-      <option value="price-desc">الثمن: من الأعلى للأقل</option>
-    </select>
-  </div>
+<section id="products" class="products"></section>
 
-  <main class="layout" id="mainLayout">
-    <aside class="card admin-panel">
-      <h2>إضافة منتج جديد</h2>
-      <form id="productForm">
-        <div class="field">
-          <label for="pName">اسم المنتج</label>
-          <input type="text" id="pName" placeholder="مثال: سماعات Pro 5s اللاسلكية" required />
-        </div>
-        <div class="row-2">
-          <div class="field">
-            <label for="pPrice">الثمن (DH)</label>
-            <input type="number" id="pPrice" min="1" placeholder="149" required />
-          </div>
-          <div class="field">
-            <label for="pOldPrice">ثمن سابق (اختياري)</label>
-            <input type="number" id="pOldPrice" min="1" placeholder="199" />
-          </div>
-        </div>
-        <div class="row-2">
-          <div class="field">
-            <label for="pCategory">التصنيف</label>
-            <select id="pCategory">
-              <option value="إلكترونيات">إلكترونيات</option>
-              <option value="إكسسوارات">إكسسوارات</option>
-              <option value="عروض">عروض</option>
-              <option value="أخرى">أخرى</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="pVariants">الألوان/الخيارات</label>
-            <input type="text" id="pVariants" placeholder="أبيض, أسود, وردي" />
-          </div>
-        </div>
-        <div class="field">
-          <label for="pDesc">وصف مختصر</label>
-          <textarea id="pDesc" rows="2" placeholder="صوت نقي، بطارية تدوم طويلاً، ضمان عند الاستلام"></textarea>
-        </div>
-        <div class="field">
-          <label for="pImage">صورة المنتج من الجهاز</label>
-          <input type="file" id="pImage" accept="image/*" required />
-        </div>
-        <div class="preview-box">
-          <img id="pPreview" alt="معاينة" />
-          <div id="pPreviewText" class="muted-note">سيتم ضغط الصورة تلقائياً وحفظها محلياً</div>
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">نشر المنتج في المتجر</button>
-      </form>
+<section id="admin" class="panel hidden">
+<h2>لوحة إدارة NOVEX</h2>
+<h3>إضافة منتج</h3>
+<input id="name" placeholder="اسم المنتج">
+<input id="price" type="number" placeholder="ثمن البيع بالدرهم">
+<input id="cost" type="number" placeholder="ثمن الشراء بالدرهم">
+<input id="stock" type="number" placeholder="الكمية المتوفرة">
+<textarea id="desc" placeholder="وصف المنتج"></textarea>
+<input id="photo" type="file" accept="image/*">
+<button onclick="addProduct()" style="background:#111;color:white">حفظ المنتج</button>
 
-      <div class="backup-row">
-        <button class="btn btn-ghost" id="exportJsonBtn" type="button">تصدير JSON</button>
-        <label class="btn btn-ghost" style="margin:0;cursor:pointer;">
-          استيراد JSON
-          <input type="file" id="importJsonInput" accept="application/json" hidden />
-        </label>
-      </div>
-    </aside>
+<hr>
+<h3>المبيعات</h3>
+<p>عدد المبيعات: <b id="sales">0</b></p>
+<p>المدخول: <b id="income">0</b> DH</p>
+<p>الربح التقريبي: <b id="profit">0</b> DH</p>
+<h3>إدارة المنتجات</h3>
+<div id="manage"></div>
+<button onclick="logout()" style="background:#ddd">إغلاق الإدارة</button>
+</section>
 
-    <section id="productsSection">
-      <div class="grid" id="productsGrid"></div>
-    </section>
-  </main>
+<footer>NOVEX STORE © 2026</footer>
 
-  <!-- Cart Drawer -->
-  <aside class="drawer" id="cartDrawer">
-    <div class="drawer-panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h2 style="margin:0;">سلة المشتريات</h2>
-        <button class="btn btn-ghost" id="closeCartBtn">إغلاق</button>
-      </div>
+<script>
+const WA="212641310872";
+const KEY="novex_products";
+const SALES="novex_sales";
+let products=JSON.parse(localStorage.getItem(KEY)||"[]");
+let sales=JSON.parse(localStorage.getItem(SALES)||"[]");
 
-      <div id="cartItems" style="display:flex;flex-direction:column;gap:10px;"></div>
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(products));
+ localStorage.setItem(SALES,JSON.stringify(sales));
+}
 
-      <div style="border-top:1px solid var(--border);padding-top:10px;font-weight:800;font-size:17px;">
-        المجموع: <span id="cartTotal">0</span> DH
-      </div>
+function render(){
+ let q=document.getElementById("search").value.toLowerCase();
+ document.getElementById("products").innerHTML=products
+ .filter(p=>p.name.toLowerCase().includes(q))
+ .map(p=>`
+ <article class="card">
+ <img src="${p.image}" alt="">
+ <h3>${p.name}</h3>
+ <p>${p.desc||""}</p>
+ <p class="price">${p.price} DH</p>
+ <p>المتوفر: ${p.stock}</p>
+ <a class="order" target="_blank"
+ href="https://wa.me/${WA}?text=${encodeURIComponent("السلام عليكم، أريد طلب "+p.name+" بثمن "+p.price+" درهم")}">
+ اطلب عبر واتساب
+ </a></article>`).join("");
+}
 
-      <div class="field">
-        <label for="cName">الاسم الكامل</label>
-        <input type="text" id="cName" placeholder="الاسم الكامل" />
-      </div>
-      <div class="row-2">
-        <div class="field">
-          <label for="cCity">المدينة</label>
-          <input type="text" id="cCity" placeholder="القصر الكبير" />
-        </div>
-        <div class="field">
-          <label for="cPhone">رقم الهاتف</label>
-          <input type="tel" id="cPhone" placeholder="06XXXXXXXX" />
-        </div>
-      </div>
-      <div class="field">
-        <label for="cNote">ملاحظة إضافية (اختياري)</label>
-        <input type="text" id="cNote" placeholder="التوقيت المناسب للتوصيل" />
-      </div>
+function adminLogin(){
+ let pass=prompt("كلمة مرور الإدارة:");
+ if(pass==="NOVEX2026"){
+ document.getElementById("admin").classList.remove("hidden");
+ dashboard();
+ }else alert("كلمة المرور غير صحيحة");
+}
 
-      <button class="btn btn-wa" id="checkoutBtn" style="width:100%;margin-top:auto;">تأكيد الطلب عبر واتساب</button>
-    </div>
-  </aside>
+function logout(){
+ document.getElementById("admin").classList.add("hidden");
+}
 
-  <script>
-    const WHATSAPP_NUMBER = "212641310872";
-    const STORAGE_KEY = "novex_pro_catalog_v1";
-    const CATEGORIES = ["الكل", "إلكترونيات", "إكسسوارات", "عروض", "أخرى"];
+function addProduct(){
+ let n=name.value.trim(),p=Number(price.value),c=Number(cost.value),s=Number(stock.value);
+ let file=photo.files[0];
+ if(!n||!file||p<=0||c<0||s<0){alert("أكمل المعلومات والصورة");return}
+ let reader=new FileReader();
+ reader.onload=()=>{
+ products.push({id:Date.now(),name:n,price:p,cost:c,stock:s,desc:desc.value,image:reader.result});
+ save();render();dashboard();
+ name.value=price.value=cost.value=stock.value=desc.value=photo.value="";
+ alert("تمت إضافة المنتج");
+ };
+ reader.readAsDataURL(file);
+}
 
-    let products = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    let cart = [];
-    let activeCategory = "الكل";
-    let selectedVariants = {};
-    let draftImage = "";
+function dashboard(){
+ document.getElementById("sales").textContent=sales.length;
+ document.getElementById("income").textContent=sales.reduce((a,x)=>a+x.price,0);
+ document.getElementById("profit").textContent=sales.reduce((a,x)=>a+x.price-x.cost,0);
+ document.getElementById("manage").innerHTML=products.map(p=>`
+ <div class="card">
+ <b>${p.name}</b> — ${p.price} DH — المخزون: ${p.stock}
+ <div class="actions">
+ <button onclick="sell(${p.id})">تسجيل بيع</button>
+ <button onclick="editProduct(${p.id})">تعديل</button>
+ <button onclick="removeProduct(${p.id})">حذف</button>
+ </div></div>`).join("");
+}
 
-    const el = (id) => document.getElementById(id);
+function sell(id){
+ let p=products.find(x=>x.id===id);
+ if(!p||p.stock<1){alert("المخزون غير كافٍ");return}
+ p.stock--;
+ sales.push({price:p.price,cost:p.cost,date:new Date().toLocaleDateString()});
+ save();render();dashboard();
+}
 
-    function compressImage(file, maxWidth = 820, quality = 0.78) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxWidth / img.width);
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
+function editProduct(id){
+ let p=products.find(x=>x.id===id);
+ let n=prompt("اسم المنتج",p.name);
+ if(n===null)return;
+ let v=Number(prompt("ثمن البيع",p.price));
+ if(!n.trim()||v<=0)return alert("معلومات غير صحيحة");
+ p.name=n;p.price=v;
+ save();render();dashboard();
+}
 
-    el("pImage").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      draftImage = await compressImage(file);
-      el("pPreview").src = draftImage;
-      el("pPreview").style.display = "block";
-      el("pPreviewText").style.display = "none";
-    });
+function removeProduct(id){
+ if(confirm("هل تريد حذف المنتج؟")){
+ products=products.filter(p=>p.id!==id);
+ save();render();dashboard();
+ }
+}
 
-    function saveCatalog() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
-      } catch {
-        alert("تم بلوغ الحد الأقصى للتخزين المحلي. احذف بعض المنتجات أو صدّر نسخة JSON.");
-      }
-    }
-
-    function renderCategories() {
-      el("categoriesBar").innerHTML = CATEGORIES.map((cat) => `
-        <button class="cat-pill ${cat === activeCategory ? "active" : ""}" onclick="setCategory('${cat}')">${cat}</button>
-      `).join("");
-    }
-
-    window.setCategory = function(cat) {
-      activeCategory = cat;
-      renderCategories();
-      renderProducts();
-    };
-
-    function getFilteredProducts() {
-      const q = el("searchInput").value.trim().toLowerCase();
-      let list = products.filter((p) => {
-        const matchCat = activeCategory === "الكل" || p.category === activeCategory;
-        const matchQuery = !q || p.name.toLowerCase().includes(q) || (p.desc || "").toLowerCase().includes(q);
-        return matchCat && matchQuery;
-      });
-      const sort = el("sortSelect").value;
-      if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
-      if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
-      return list;
-    }
-
-    function renderProducts() {
-      const list = getFilteredProducts();
-      if (!list.length) {
-        el("productsGrid").innerHTML = `<div class="card">لا توجد منتجات مطابقة حالياً. أضف منتجك الأول من لوحة الإدارة.</div>`;
-        return;
-      }
-      el("productsGrid").innerHTML = list.map((p) => {
-        const variants = p.variants && p.variants.length ? p.variants : ["قياسي"];
-        const chosen = selectedVariants[p.id] || variants[0];
-        selectedVariants[p.id] = chosen;
-
-        return `
-          <article class="product">
-            <div class="product-media">
-              <img src="${p.image}" alt="${p.name}" />
-              <span class="cat-tag">${p.category}</span>
-            </div>
-            <div class="product-body">
-              <h3 class="product-title">${p.name}</h3>
-              <p class="product-desc">${p.desc || "توصيل سريع والدفع عند الاستلام"}</p>
-              <div class="variants">
-                ${variants.map((v) => `
-                  <button type="button" class="variant-btn ${v === chosen ? "active" : ""}" onclick="pickVariant('${p.id}', '${v}')">${v}</button>
-                `).join("")}
-              </div>
-              <div class="price-row">
-                <span class="price">${p.price} DH</span>
-                ${p.oldPrice ? `<span class="old-price">${p.oldPrice} DH</span>` : ""}
-              </div>
-              <div class="actions">
-                <button class="btn btn-primary" onclick="addToCart('${p.id}')">أضف للسلة</button>
-                <button class="btn btn-danger" onclick="removeProduct('${p.id}')">حذف</button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    window.pickVariant = function(id, v) {
-      selectedVariants[id] = v;
-      renderProducts();
-    };
-
-    window.removeProduct = function(id) {
-      products = products.filter((p) => p.id !== id);
-      saveCatalog();
-      renderProducts();
-    };
-
-    window.addToCart = function(id) {
-      const p = products.find((item) => item.id === id);
-      if (!p) return;
-      const variant = selectedVariants[id] || "قياسي";
-      const key = `${id}__${variant}`;
-      const existing = cart.find((item) => item.key === key);
-      if (existing) existing.qty += 1;
-      else cart.push({ key, id: p.id, name: p.name, price: p.price, image: p.image, variant, qty: 1 });
-      renderCart();
-      el("cartDrawer").classList.add("open");
-    };
-
-    window.changeQty = function(key, delta) {
-      const item = cart.find((i) => i.key === key);
-      if (!item) return;
-      item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter((i) => i.key !== key);
-      renderCart();
-    };
-
-    function renderCart() {
-      const count = cart.reduce((s, i) => s + i.qty, 0);
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      el("cartCount").textContent = count;
-      el("cartTotal").textContent = total;
-
-      if (!cart.length) {
-        el("cartItems").innerHTML = `<p class="muted-note">السلة فارغة حالياً.</p>`;
-        return;
-      }
-      el("cartItems").innerHTML = cart.map((i) => `
-        <div class="cart-item">
-          <img src="${i.image}" alt="${i.name}" />
-          <div>
-            <strong>${i.name}</strong>
-            <div class="muted-note">${i.variant} • ${i.price} DH</div>
-            <div class="qty-box" style="margin-top:4px;">
-              <button onclick="changeQty('${i.key}', -1)">-</button>
-              <span>${i.qty}</span>
-              <button onclick="changeQty('${i.key}', 1)">+</button>
-            </div>
-          </div>
-          <strong>${i.price * i.qty} DH</strong>
-        </div>
-      `).join("");
-    }
-
-    el("productForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!draftImage) return alert("اختر صورة للمنتج أولاً.");
-      const variants = el("pVariants").value.split(",").map((s) => s.trim()).filter(Boolean);
-      const oldPriceVal = Number(el("pOldPrice").value) || null;
-      products.unshift({
-        id: String(Date.now()),
-        name: el("pName").value.trim(),
-        price: Number(el("pPrice").value),
-        oldPrice: oldPriceVal,
-        category: el("pCategory").value,
-        variants,
-        desc: el("pDesc").value.trim(),
-        image: draftImage
-      });
-      saveCatalog();
-      renderProducts();
-      e.target.reset();
-      draftImage = "";
-      el("pPreview").style.display = "none";
-      el("pPreviewText").style.display = "block";
-    });
-
-    el("exportJsonBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(products, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "novex-catalog.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    el("importJsonInput").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        const parsed = JSON.parse(await file.text());
-        if (Array.isArray(parsed)) {
-          products = parsed;
-          saveCatalog();
-          renderProducts();
-        }
-      } catch {
-        alert("ملف JSON غير صالح.");
-      }
-    });
-
-    el("checkoutBtn").addEventListener("click", () => {
-      if (!cart.length) return alert("أضف منتجاً واحداً على الأقل إلى السلة.");
-      const name = el("cName").value.trim() || "غير مذكور";
-      const city = el("cCity").value.trim() || "غير مذكورة";
-      const phone = el("cPhone").value.trim() || "غير مذكور";
-      const note = el("cNote").value.trim();
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-
-      const itemsText = cart.map((i) => `- ${i.name} (${i.variant}) ×${i.qty} = ${i.price * i.qty} DH`).join("\n");
-      const msg =
-`طلب جديد من متجر NOVEX:
-${itemsText}
-المجموع: ${total} DH
-
-الاسم: ${name}
-المدينة: ${city}
-الهاتف: ${phone}${note ? `\nملاحظة: ${note}` : ""}`;
-
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
-    });
-
-    el("searchInput").addEventListener("input", renderProducts);
-    el("sortSelect").addEventListener("change", renderProducts);
-    el("toggleAdminBtn").addEventListener("click", () => el("mainLayout").classList.toggle("admin-hidden"));
-    el("openCartBtn").addEventListener("click", () => el("cartDrawer").classList.add("open"));
-    el("closeCartBtn").addEventListener("click", () => el("cartDrawer").classList.remove("open"));
-    el("heroShopBtn").addEventListener("click", () => el("productsSection").scrollIntoView({ behavior: "smooth" }));
-
-    renderCategories();
-    renderProducts();
-    renderCart();
-  </script>
+render();
+</script>
 </body>
 </html>
- 
